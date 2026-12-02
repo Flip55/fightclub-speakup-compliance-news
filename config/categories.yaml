@@ -1,0 +1,34 @@
+# SpeakUp blog categories (must match the Webflow "Blog categories" collection).
+# `webflow_id` is filled in from Webflow once the collection IDs are known;
+# the pipeline uses `slug` and the review app shows `name`.
+categories:
+  - slug: whistleblowing
+    name: Whistleblowing
+    webflow_id: ""
+  - slug: regulations-legal-frameworks
+    name: Regulations & legal frameworks
+    webflow_id: ""
+  - slug: compliance-program-leadership
+    name: Compliance program & leadership
+    webflow_id: ""
+  - slug: misconduct-reporting-case-management
+    name: Misconduct reporting & case management
+    webflow_id: ""
+  - slug: speak-up-culture
+    name: Speak-up culture
+    webflow_id: ""
+  - slug: ai-compliance
+    name: AI & compliance
+    webflow_id: ""
+  - slug: conflicts-of-interest
+    name: Conflicts of interest
+    webflow_id: ""
+  - slug: supply-chain-grievance
+    name: Supply chain grievance
+    webflow_id: ""
+  - slug: company-industry-news
+    name: Company & industry news
+    webflow_id: ""
+  - slug: product
+    name: Product
+    webflow_id: ""

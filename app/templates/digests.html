@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Digests{% endblock %}
+{% block content %}
+<h1>Digests</h1>
+<table>
+<tr><th>Week</th><th>Title</th><th>Status</th><th>Created</th><th></th></tr>
+{% for d in digests %}
+<tr><td>{{ d.week_label }}</td><td>{{ d.title }}</td><td><span class="pill {{ 'ok' if d.status=='published' else ('acc' if d.status=='pushed' else '') }}">{{ d.status }}</span></td><td class="muted">{{ d.created_at[:16].replace('T',' ') }}</td><td><a href="/digests/{{ d.id }}">Open</a></td></tr>
+{% endfor %}
+</table>
+{% endblock %}

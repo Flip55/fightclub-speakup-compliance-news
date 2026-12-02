@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Runs{% endblock %}
+{% block content %}
+<h1>Runs</h1>
+{% if last_error %}<div class="flash err">Last run failed: {{ last_error }}</div>{% endif %}
+<table>
+<tr><th>#</th><th>Started</th><th>Status</th><th>Sources</th><th>Fetched</th><th>Matched</th><th>Candidates</th><th></th></tr>
+{% for r in runs %}
+<tr><td>{{ r.id }}</td><td class="muted">{{ r.started_at[:16].replace('T',' ') }}</td>
+<td><span class="pill {{ 'ok' if r.status=='ok' else ('err' if r.status=='error' else 'acc') }}">{{ r.status }}</span></td>
+<td>{{ r.stats.sources_ok or 0 }} ok / {{ r.stats.sources_failed or 0 }} failed</td><td>{{ r.stats.fetched or 0 }}</td><td>{{ r.stats.matched or 0 }}</td><td>{{ r.stats.candidates or 0 }}</td>
+<td><a href="/runs/{{ r.id }}">Log</a></td></tr>
+{% endfor %}
+</table>
+{% endblock %}

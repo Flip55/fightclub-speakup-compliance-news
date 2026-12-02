@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Run {{ run.id }}{% endblock %}
+{% block content %}
+<div class="muted"><a href="/runs">← runs</a></div>
+<h1>Run {{ run.id }} <span class="pill {{ 'ok' if run.status=='ok' else ('err' if run.status=='error' else 'acc') }}">{{ run.status }}</span></h1>
+<pre>{{ run.log }}</pre>
+<h2>Articles kept after filtering ({{ articles|length }})</h2>
+<table>
+<tr><th>Date</th><th>Source</th><th>Title</th><th>Keywords</th><th>Used</th></tr>
+{% for a in articles %}
+<tr><td class="muted">{{ a.published_at or '—' }}</td><td>{{ a.source_name }}</td><td><a href="{{ a.url }}" target="_blank" rel="noopener">{{ a.title }}</a></td><td class="muted small">{{ a.matched_keywords|join(', ') }}</td><td>{{ '✓' if a.used_in_item else '' }}</td></tr>
+{% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,169 @@
+# Approved sources. Each source is fetched on every run.
+#
+#   type: rss        -> RSS/Atom feed, parsed directly
+#   type: google_news -> Google News RSS search for the given query
+#   type: html       -> a listing page; links matching `link_pattern` are treated as articles
+#
+#   tier: primary    -> regulators, courts, governments (preferred as "primary source")
+#   tier: trade      -> trade press and specialist outlets
+#   tier: general    -> general news feeds, used for discovery only
+#
+# `verified: false` means the URL has not been checked against a live fetch yet.
+# Run `python scripts/check_sources.py` to test every source and see what it returns.
+
+sources:
+  # --- Primary: regulators, courts, governments -------------------------------
+  - id: sec-press
+    name: SEC press releases
+    type: rss
+    url: https://www.sec.gov/news/pressreleases.rss
+    tier: primary
+    region: US
+    verified: false
+
+  - id: doj-press
+    name: US Department of Justice news
+    type: rss
+    url: https://www.justice.gov/feeds/opa/justice-news.xml
+    tier: primary
+    region: US
+    verified: false
+
+  - id: eu-commission-whistleblowers
+    name: European Commission - whistleblower protection
+    type: html
+    url: https://commission.europa.eu/aid-development-cooperation-fundamental-rights/your-fundamental-rights-eu/protection-whistleblowers_en
+    link_pattern: "commission.europa.eu"
+    tier: primary
+    region: EU
+    verified: false
+
+  - id: uk-sfo
+    name: UK Serious Fraud Office news
+    type: html
+    url: https://www.gov.uk/government/organisations/serious-fraud-office
+    link_pattern: "/government/news/"
+    tier: primary
+    region: UK
+    verified: false
+
+  - id: uk-fca
+    name: UK FCA news
+    type: rss
+    url: https://www.fca.org.uk/news/rss.xml
+    tier: primary
+    region: UK
+    verified: false
+
+  - id: nl-huis-klokkenluiders
+    name: Huis voor Klokkenluiders (NL)
+    type: html
+    url: https://www.huisvoorklokkenluiders.nl/
+    link_pattern: "huisvoorklokkenluiders.nl"
+    tier: primary
+    region: NL
+    language: nl
+    verified: false
+
+  # --- Trade press ------------------------------------------------------------
+  - id: compliance-week
+    name: Compliance Week
+    type: rss
+    url: https://www.complianceweek.com/feed
+    tier: trade
+    region: global
+    verified: false
+    note: paywalled beyond the intro
+
+  - id: whistleblower-network-news
+    name: Whistleblower Network News
+    type: rss
+    url: https://whistleblowersblog.org/feed/
+    tier: trade
+    region: US
+    verified: false
+
+  - id: eu-whistleblowing-monitor
+    name: EU Whistleblowing Monitor (WIN)
+    type: html
+    url: https://whistleblowingmonitor.eu/
+    link_pattern: "whistleblowingmonitor.eu"
+    tier: trade
+    region: EU
+    verified: false
+
+  - id: lto-presseschau
+    name: LTO (DE legal news)
+    type: rss
+    url: https://www.lto.de/rss/
+    tier: trade
+    region: DE
+    language: de
+    verified: false
+
+  # --- General discovery (Google News RSS by keyword) -------------------------
+  - id: gnews-whistleblowing-en
+    name: Google News - whistleblowing (EN)
+    type: google_news
+    query: whistleblowing OR whistleblower (regulation OR tribunal OR directive OR enforcement)
+    hl: en-GB
+    gl: GB
+    tier: general
+    verified: true
+
+  - id: gnews-speakup-en
+    name: Google News - speak-up / compliance programme (EN)
+    type: google_news
+    query: '"compliance program" OR "speak-up" OR "internal reporting channel"'
+    hl: en-US
+    gl: US
+    tier: general
+    verified: true
+
+  - id: gnews-klokkenluider-nl
+    name: Google News - klokkenluider (NL)
+    type: google_news
+    query: klokkenluider OR klokkenluiders OR meldkanaal
+    hl: nl
+    gl: NL
+    tier: general
+    verified: true
+
+  - id: gnews-hinweisgeber-de
+    name: Google News - Hinweisgeber (DE)
+    type: google_news
+    query: Hinweisgeber OR Hinweisgeberschutz OR Whistleblower
+    hl: de
+    gl: DE
+    tier: general
+    verified: true
+
+# Articles must match at least one keyword (case-insensitive, title + summary)
+# to be kept as a candidate. Non-English keywords included.
+keywords:
+  - whistleblow
+  - speak-up
+  - speak up
+  - internal reporting
+  - reporting channel
+  - protected disclosure
+  - retaliation
+  - compliance program
+  - compliance programme
+  - corporate enforcement
+  - self-disclosure
+  - self-report
+  - misconduct
+  - investigation
+  - directive 2019/1937
+  - klokkenluider
+  - meldkanaal
+  - hinweisgeber
+  - lanceur d'alerte
+
+# Articles matching any of these are dropped before selection.
+exclude_keywords:
+  - sports
+  - celebrity
+  - royal family
+  - epstein

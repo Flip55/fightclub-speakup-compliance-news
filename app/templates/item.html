@@ -1,0 +1,51 @@
+{% extends "base.html" %}{% block title %}Edit item{% endblock %}
+{% block content %}
+<div class="muted"><a href="/digests/{{ item.digest_id }}">← back to digest</a></div>
+<h1>Edit item</h1>
+<form method="post">
+  <label>Headline</label><input type="text" name="headline" value="{{ item.headline }}">
+  <label>Summary (2–3 sentences, facts only)</label><textarea name="summary">{{ item.summary }}</textarea>
+  <label>What it means for your speak-up programme (3–5 sentences)</label><textarea name="take" style="min-height:150px">{{ item.take }}</textarea>
+  <div class="row" style="gap:16px">
+    <div style="flex:1"><label>Source name</label><input type="text" name="source_name" value="{{ item.source_name }}"></div>
+    <div style="flex:1"><label>Source date</label><input type="date" name="source_date" value="{{ item.source_date or '' }}"></div>
+  </div>
+  <label>Source URL</label><input type="url" name="source_url" value="{{ item.source_url }}">
+  <label>Primary source (name and URL of the official document, if any)</label><input type="text" name="primary_source" value="{{ item.primary_source or '' }}">
+  <div class="row" style="gap:16px">
+    <div style="flex:1"><label>Category</label>
+      <select name="category_slug"><option value="">— choose —</option>
+      {% for c in categories %}<option value="{{ c.slug }}" {% if c.slug == item.category_slug %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select></div>
+    <div style="flex:1"><label>Region</label><input type="text" name="region" value="{{ item.region }}"></div>
+  </div>
+  <label>Related SpeakUp page (blog post, use case or video this item should link to)</label><input type="url" name="related_page_url" value="{{ item.related_page_url }}" placeholder="https://www.speakup.com/...">
+  <div class="row" style="margin-top:16px">
+    <button class="primary" name="action" value="save_keep">Save and keep</button>
+    <button name="action" value="save">Save</button>
+  </div>
+</form>
+<form method="post" action="/items/{{ item.id }}/recheck" style="margin-top:10px"><button>Re-run checks on saved text</button></form>
+
+<h2>Checks</h2>
+<div class="card">
+  {% set issues = item.flags + item.rules.soft|map(attribute=1)|list + item.rules.hard|map(attribute=1)|list %}
+  {% if item.check_result.pass is defined %}<span class="pill {{ 'ok' if item.check_result.pass else 'warn' }}">LLM check: {{ 'pass' if item.check_result.pass else 'issues' }}</span>{% endif %}
+  <ul class="issues">
+    {% for f in issues %}<li>⚠ {{ f }}</li>{% endfor %}
+    {% for f in item.check_result.issues or [] %}<li>⚠ {{ f }}</li>{% endfor %}
+  </ul>
+  {% if item.check_result.suggested_summary %}<p class="small"><b>Suggested summary:</b> {{ item.check_result.suggested_summary }}</p>{% endif %}
+  {% if item.check_result.suggested_take %}<p class="small"><b>Suggested take:</b> {{ item.check_result.suggested_take }}</p>{% endif %}
+  {% if not issues and not item.check_result.issues %}<span class="muted">No issues.</span>{% endif %}
+</div>
+
+<h2>Source articles</h2>
+{% for a in articles %}
+<div class="card">
+  <div><b>{{ a.title }}</b> <span class="muted">· {{ a.source_name }} · {{ a.published_at or 'undated' }} · text: {{ a.text_status }}</span></div>
+  <div class="small"><a href="{{ a.url }}" target="_blank" rel="noopener">{{ a.url }}</a></div>
+  {% if a.text %}<details><summary class="small muted">Show extracted text</summary><pre>{{ a.text[:6000] }}</pre></details>{% endif %}
+</div>
+{% endfor %}
+{% endblock %}

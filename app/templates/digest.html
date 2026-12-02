@@ -1,0 +1,63 @@
+{% extends "base.html" %}{% block title %}{{ digest.week_label }}{% endblock %}
+{% block content %}
+<h1>{{ digest.title }}</h1>
+<div class="muted">{{ digest.week_label }} · <span class="pill {{ 'ok' if digest.status=='published' else ('acc' if digest.status=='pushed' else '') }}">{{ digest.status }}</span>
+ {% if digest.pushed_at %}· pushed {{ digest.pushed_at[:16].replace('T',' ') }}{% endif %}
+ {% if digest.published_at %}· published {{ digest.published_at[:16].replace('T',' ') }}{% endif %}
+ · <a href="/digests">all digests</a></div>
+
+<div class="bar">
+  <div class="row">
+    <strong>{{ kept_count }} / {{ max_items }} kept</strong>
+    <span class="muted">Keep 3 to 5. Edit an item to fix text, source or category.</span>
+    <span class="spacer" style="flex:1"></span>
+    {% if digest.status == 'published' %}
+      <span class="pill ok">Published — edit in Webflow</span>
+    {% else %}
+      <form method="post" action="/digests/{{ digest.id }}/push" class="inline">
+        <input type="hidden" name="intro" value="{{ digest.intro }}">
+        <button {% if kept_count == 0 or push_blockers or not webflow_ok %}disabled{% endif %}>
+          {{ 'Update drafts in Webflow' if digest.status == 'pushed' else 'Push to Webflow (draft)' }}</button>
+      </form>
+      <form method="post" action="/digests/{{ digest.id }}/publish" class="inline" onsubmit="return confirm('Publish this digest live on speakup.com?')">
+        <button class="primary" {% if digest.status != 'pushed' %}disabled{% endif %}>Publish</button>
+      </form>
+    {% endif %}
+  </div>
+  {% if not webflow_ok %}<div class="small" style="color:var(--warn);margin-top:6px">Webflow not configured: add WEBFLOW_API_TOKEN and collection IDs as secrets.</div>{% endif %}
+  {% if push_blockers %}<ul class="issues" style="color:var(--err)">{% for b in push_blockers %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+</div>
+
+{% for it in items %}
+<div class="card {{ it.status }}">
+  <div class="row">
+    <span class="pill">{{ loop.index }}</span>
+    <strong style="flex:1">{{ it.headline }}</strong>
+    <span class="pill {{ 'ok' if it.status=='kept' else ('err' if it.status=='dropped' else '') }}">{{ it.status }}</span>
+  </div>
+  <div class="muted" style="margin:4px 0 8px">
+    {{ it.source_name }} · {{ it.source_date or 'no date' }} · <a href="{{ it.source_url }}" target="_blank" rel="noopener">source</a>
+    {% if it.primary_source %} · primary: {{ it.primary_source[:80] }}{% endif %}
+    {% if it.category_name %} · <span class="pill acc">{{ it.category_name }}</span>{% else %} · <span class="pill err">no category</span>{% endif %}
+    {% if it.region %} · {{ it.region }}{% endif %}
+    · confidence <span class="pill {{ 'ok' if it.confidence=='high' else ('warn' if it.confidence=='medium' else 'err') }}">{{ it.confidence }}</span>
+  </div>
+  <p style="margin:6px 0">{{ it.summary }}</p>
+  {% if it.take %}<div class="take"><b>What it means for your speak-up programme</b>{{ it.take }}</div>{% endif %}
+  {% set issues = it.flags + it.rules.soft|map(attribute=1)|list + it.rules.hard|map(attribute=1)|list + (it.check_result.issues or []) %}
+  {% if issues %}<ul class="issues">{% for f in issues %}<li>⚠ {{ f }}</li>{% endfor %}</ul>{% endif %}
+  {% if it.reason %}<div class="muted small" style="margin-top:6px">Why selected: {{ it.reason }}</div>{% endif %}
+  <div class="row" style="margin-top:10px">
+    {% if digest.status != 'published' %}
+    <form method="post" action="/items/{{ it.id }}/status" class="inline"><input type="hidden" name="status" value="kept"><button {% if it.status=='kept' %}disabled{% endif %}>Keep</button></form>
+    <form method="post" action="/items/{{ it.id }}/status" class="inline"><input type="hidden" name="status" value="dropped"><button class="danger" {% if it.status=='dropped' %}disabled{% endif %}>Drop</button></form>
+    <a class="btn" href="/items/{{ it.id }}">Edit</a>
+    <form method="post" action="/items/{{ it.id }}/move" class="inline"><input type="hidden" name="dir" value="up"><button title="Move up">↑</button></form>
+    <form method="post" action="/items/{{ it.id }}/move" class="inline"><input type="hidden" name="dir" value="down"><button title="Move down">↓</button></form>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<p class="muted">No candidates in this digest. Check the <a href="/runs">run log</a>.</p>
+{% endfor %}
+{% endblock %}

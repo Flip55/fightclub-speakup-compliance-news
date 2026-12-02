@@ -1,0 +1,10 @@
+run = "uvicorn app.web:app --host 0.0.0.0 --port 8080"
+entrypoint = "app/web.py"
+
+[deployment]
+run = ["uvicorn", "app.web:app", "--host", "0.0.0.0", "--port", "8080"]
+deploymentTarget = "cloudrun"
+
+[[ports]]
+localPort = 8080
+externalPort = 80

@@ -1,0 +1,27 @@
+# Maps the app's field names (left) to Webflow CMS field slugs (right).
+# Adjust the right-hand side to match the collections built in Webflow.
+# A blank value means "don't send this field".
+#
+# Find slugs in Webflow: CMS -> collection -> Settings -> fields, or via
+# GET https://api.webflow.com/v2/collections/{collection_id}
+
+item:                       # "News items" collection
+  name: name
+  slug: slug
+  summary: summary
+  take: take                # rich text
+  source_name: source-name
+  source_url: source-url    # link field
+  source_date: source-date  # date field (YYYY-MM-DD)
+  primary_source: primary-source
+  related_page_url: related-speakup-page   # link field
+  region: region
+  category: category        # reference -> Blog categories
+
+digest:                     # "Digests" collection
+  name: name
+  slug: slug
+  intro: intro
+  week_date: week-date
+  items: items              # multi-reference -> News items (max 5)
+  author: editor            # reference -> Authors
