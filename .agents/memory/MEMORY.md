@@ -1,0 +1,1 @@
+- [Claude SDK and model quirks](claude-sdk-quirks.md) — managed setup callback, SDK dropped temperature kwarg, sonnet-4-5 retired

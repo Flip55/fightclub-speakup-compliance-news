@@ -31,7 +31,7 @@ _load_dotenv(ROOT / ".env")
 class Settings:
     anthropic_managed_api_key: str = os.getenv("AI_INTEGRATIONS_ANTHROPIC_API_KEY", "")
     anthropic_managed_base_url: str = os.getenv("AI_INTEGRATIONS_ANTHROPIC_BASE_URL", "")
-    anthropic_model: str = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-5")
+    anthropic_model: str = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-6")
 
     webflow_api_token: str = os.getenv("WEBFLOW_API_TOKEN", "")
     webflow_site_id: str = os.getenv("WEBFLOW_SITE_ID", "")

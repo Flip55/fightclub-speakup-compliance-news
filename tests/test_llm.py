@@ -39,8 +39,8 @@ class LLMClientTest(unittest.TestCase):
         create.assert_called_once_with(
             model="claude-test",
             max_tokens=123,
-            temperature=0.2,
             messages=[{"role": "user", "content": "prompt"}],
+            extra_body={"temperature": 0.2},
         )
 
     def test_personal_key_is_not_used_without_managed_credentials(self):

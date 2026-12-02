@@ -32,8 +32,9 @@ def complete(prompt: str, max_tokens: int = 4000) -> str:
     response = _client().messages.create(
         model=settings.anthropic_model,
         max_tokens=max_tokens,
-        temperature=0.2,
         messages=[{"role": "user", "content": prompt}],
+        # Installed SDK no longer exposes `temperature`; send it in the request body.
+        extra_body={"temperature": 0.2},
     )
     return "".join(block.text for block in response.content if block.type == "text")
 
