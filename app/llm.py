@@ -15,16 +15,16 @@ CompleteFn = Callable[[str, int], str]
 
 
 def _client() -> Anthropic:
-    """Prefer Replit-managed credentials, with a personal key as fallback."""
+    """Use Replit-managed credentials only."""
     managed_key = settings.anthropic_managed_api_key
     managed_base_url = settings.anthropic_managed_base_url
     if managed_key or managed_base_url:
         if not managed_key or not managed_base_url:
-            raise RuntimeError("Replit-managed Claude credentials are incomplete")
+            raise RuntimeError("Managed AI access is incomplete. Check the organization’s AI integration settings.")
         return Anthropic(api_key=managed_key, base_url=managed_base_url, timeout=120)
-    if settings.anthropic_api_key:
-        return Anthropic(api_key=settings.anthropic_api_key, timeout=120)
-    raise RuntimeError("Enable Replit-managed Claude or set ANTHROPIC_API_KEY")
+    raise RuntimeError(
+        "Managed AI access is unavailable. Ask an organization admin to enable AI integrations."
+    )
 
 
 def complete(prompt: str, max_tokens: int = 4000) -> str:

@@ -21,8 +21,10 @@ local runs and isolated tests can use SQLite.
 - Replit-managed Claude credentials (`AI_INTEGRATIONS_ANTHROPIC_API_KEY` and
   `AI_INTEGRATIONS_ANTHROPIC_BASE_URL`) are preferred when the integration is
   enabled; Replit injects these automatically. Usage is billed to Replit credits.
-- `ANTHROPIC_API_KEY` is an optional personal-key fallback. Without either AI
-  configuration, browsing the review app works, but generation does not.
+- This project uses Replit-managed Claude only; do not add a personal
+  `ANTHROPIC_API_KEY`. On Pro or Enterprise, an organization admin may need to
+  enable Replit AI Integrations in organization settings. Without it, browsing
+  the review app works, but generation does not.
 - Website publishing is optional and remains unconfigured until the token,
   collection IDs, and field/category mappings described in README.md are set.
 - Do not commit credentials or put provider names in new user-facing app copy.

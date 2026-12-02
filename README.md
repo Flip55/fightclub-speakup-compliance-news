@@ -34,11 +34,11 @@ uvicorn app.web:app --reload    # http://127.0.0.1:8000, password = APP_PASSWORD
 
 1. Import this repo (Create Repl → Import from GitHub).
 2. Add `APP_PASSWORD` and either `APP_SECRET` or `SESSION_SECRET` as **Secrets**.
-   On an eligible plan, enable the Replit-managed Anthropic integration for this
-   app; Replit supplies its credentials automatically and usage is billed to
-   Replit credits. The app also accepts `ANTHROPIC_API_KEY` as a personal-key
-   fallback. The review pages can open without AI credentials, but generation
-   requires one of these AI configurations.
+   Enable Replit AI Integrations for the organization when required; Replit
+   supplies Claude credentials automatically and bills usage to Replit credits.
+   Do not add `ANTHROPIC_API_KEY`; this app uses Replit-managed Claude only.
+   The review pages work without AI access, but generation requires the managed
+   integration to be enabled.
 3. Press Run → the review app starts on port 5000. Log in, click **Run now**.
 4. Replit supplies `DATABASE_URL` for PostgreSQL. The web app and scheduled
    deployment use the same production database; the published filesystem is
