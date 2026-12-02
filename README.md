@@ -33,9 +33,12 @@ uvicorn app.web:app --reload    # http://127.0.0.1:8000, password = APP_PASSWORD
 ## Run on Replit
 
 1. Import this repo (Create Repl → Import from GitHub).
-2. Add the variables from `.env.example` as **Secrets**. Minimum to run a dry run:
-   `ANTHROPIC_API_KEY`, `APP_PASSWORD`, and either `APP_SECRET` or the existing
-   `SESSION_SECRET`. The review app can open without the AI key, but generation requires it.
+2. Add `APP_PASSWORD` and either `APP_SECRET` or `SESSION_SECRET` as **Secrets**.
+   On an eligible plan, enable the Replit-managed Anthropic integration for this
+   app; Replit supplies its credentials automatically and usage is billed to
+   Replit credits. The app also accepts `ANTHROPIC_API_KEY` as a personal-key
+   fallback. The review pages can open without AI credentials, but generation
+   requires one of these AI configurations.
 3. Press Run → the review app starts on port 5000. Log in, click **Run now**.
 4. The current SQLite database (`data/digest.db`) is for workspace use.
    Published app filesystems are not durable, and separate web and scheduled

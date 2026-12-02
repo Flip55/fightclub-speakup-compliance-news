@@ -12,6 +12,7 @@ externalPort = 5000
 
 [nix]
 channel = "stable-25_05"
+packages = ["libyaml"]
 
 [workflows]
 runButton = "Project"

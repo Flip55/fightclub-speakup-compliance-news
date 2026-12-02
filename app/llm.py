@@ -7,35 +7,35 @@ import json
 import re
 from typing import Callable
 
-from . import http
-from .config import load_prompt, settings
+from anthropic import Anthropic
 
-API_URL = "https://api.anthropic.com/v1/messages"
-API_VERSION = "2023-06-01"
+from .config import load_prompt, settings
 
 CompleteFn = Callable[[str, int], str]
 
 
+def _client() -> Anthropic:
+    """Prefer Replit-managed credentials, with a personal key as fallback."""
+    managed_key = settings.anthropic_managed_api_key
+    managed_base_url = settings.anthropic_managed_base_url
+    if managed_key or managed_base_url:
+        if not managed_key or not managed_base_url:
+            raise RuntimeError("Replit-managed Claude credentials are incomplete")
+        return Anthropic(api_key=managed_key, base_url=managed_base_url, timeout=120)
+    if settings.anthropic_api_key:
+        return Anthropic(api_key=settings.anthropic_api_key, timeout=120)
+    raise RuntimeError("Enable Replit-managed Claude or set ANTHROPIC_API_KEY")
+
+
 def complete(prompt: str, max_tokens: int = 4000) -> str:
     """Send one user message to Claude and return the text reply."""
-    if not settings.anthropic_api_key:
-        raise RuntimeError("ANTHROPIC_API_KEY is not set")
-    resp = http.post(
-        API_URL,
-        headers={
-            "x-api-key": settings.anthropic_api_key,
-            "anthropic-version": API_VERSION,
-        },
-        json_body={
-            "model": settings.anthropic_model,
-            "max_tokens": max_tokens,
-            "temperature": 0.2,
-            "messages": [{"role": "user", "content": prompt}],
-        },
-        timeout=120,
+    response = _client().messages.create(
+        model=settings.anthropic_model,
+        max_tokens=max_tokens,
+        temperature=0.2,
+        messages=[{"role": "user", "content": prompt}],
     )
-    data = resp.json()
-    return "".join(block.get("text", "") for block in data.get("content", []) if block.get("type") == "text")
+    return "".join(block.text for block in response.content if block.type == "text")
 
 
 def parse_json(text: str) -> dict:

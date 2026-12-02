@@ -17,8 +17,11 @@ Starlette/Jinja structure and SQLite storage; no migration is part of setup.
   is accepted when this is unset.
 - `APP_SECRET` or `SESSION_SECRET`: session signing secret. The workspace's
   existing `SESSION_SECRET` is used when `APP_SECRET` is absent.
-- `ANTHROPIC_API_KEY`: required for real digest generation and rechecks. Without
-  it, browsing the review app works, but generation does not.
+- Replit-managed Claude credentials (`AI_INTEGRATIONS_ANTHROPIC_API_KEY` and
+  `AI_INTEGRATIONS_ANTHROPIC_BASE_URL`) are preferred when the integration is
+  enabled; Replit injects these automatically. Usage is billed to Replit credits.
+- `ANTHROPIC_API_KEY` is an optional personal-key fallback. Without either AI
+  configuration, browsing the review app works, but generation does not.
 - Website publishing is optional and remains unconfigured until the token,
   collection IDs, and field/category mappings described in README.md are set.
 - Do not commit credentials or put provider names in new user-facing app copy.

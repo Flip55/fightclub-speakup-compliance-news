@@ -30,6 +30,8 @@ _load_dotenv(ROOT / ".env")
 @dataclass
 class Settings:
     anthropic_api_key: str = os.getenv("ANTHROPIC_API_KEY", "")
+    anthropic_managed_api_key: str = os.getenv("AI_INTEGRATIONS_ANTHROPIC_API_KEY", "")
+    anthropic_managed_base_url: str = os.getenv("AI_INTEGRATIONS_ANTHROPIC_BASE_URL", "")
     anthropic_model: str = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-5")
 
     webflow_api_token: str = os.getenv("WEBFLOW_API_TOKEN", "")
