@@ -43,6 +43,7 @@ class Settings:
 
     app_password: str = os.getenv("APP_PASSWORD", "")
     app_secret: str = os.getenv("APP_SECRET") or os.getenv("SESSION_SECRET", "")
+    database_url: str = os.getenv("DATABASE_URL", "")
     database_path: str = os.getenv("DATABASE_PATH", "data/digest.db")
 
     lookback_days: int = int(os.getenv("LOOKBACK_DAYS", "7"))

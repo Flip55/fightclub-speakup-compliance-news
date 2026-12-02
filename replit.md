@@ -1,7 +1,8 @@
 # Running this project
 
 This is the imported Python 3.11 compliance news review app. Keep its existing
-Starlette/Jinja structure and SQLite storage; no migration is part of setup.
+Starlette/Jinja structure. Replit deployments use PostgreSQL via `DATABASE_URL`;
+local runs and isolated tests can use SQLite.
 
 ## Workspace
 
@@ -28,7 +29,11 @@ Starlette/Jinja structure and SQLite storage; no migration is part of setup.
 
 ## Storage and publishing limits
 
-`DATABASE_PATH` defaults to the workspace-local SQLite file `data/digest.db`.
-Published and scheduled app filesystems are not durable or shared. Do not
-publish this as a production workflow until durable storage has been arranged.
-The current database layer does not support PostgreSQL connection URLs.
+- In Replit, `DATABASE_URL` selects PostgreSQL. Replit supplies the production
+  database URL to published web and scheduled deployments.
+- When `DATABASE_URL` is absent, local development falls back to SQLite at
+  `data/digest.db`; tests pass a temporary SQLite path explicitly.
+- PostgreSQL tables are defined in `migrations/0001_initial.sql`. Do not add
+  schema creation to application startup. Replit's Publish flow copies the
+  development database schema to production; publish the app before running
+  scheduled jobs against the production database.

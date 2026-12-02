@@ -40,11 +40,13 @@ uvicorn app.web:app --reload    # http://127.0.0.1:8000, password = APP_PASSWORD
    fallback. The review pages can open without AI credentials, but generation
    requires one of these AI configurations.
 3. Press Run → the review app starts on port 5000. Log in, click **Run now**.
-4. The current SQLite database (`data/digest.db`) is for workspace use.
-   Published app filesystems are not durable, and separate web and scheduled
-   deployments cannot share this local file. Before publishing or scheduling,
-   arrange supported durable storage and adapt the database layer as needed.
-   Setting `DATABASE_PATH` to a PostgreSQL URL does not add PostgreSQL support.
+4. Replit supplies `DATABASE_URL` for PostgreSQL. The web app and scheduled
+   deployment use the same production database; the published filesystem is
+   not used for persistent data.
+5. Local runs without `DATABASE_URL` and tests use SQLite at `data/digest.db`.
+   The PostgreSQL schema is tracked in `migrations/0001_initial.sql`.
+6. Replit applies the development schema to production during the Publish flow.
+   Publish the app before relying on the scheduled job's production database.
 
 ## Connect Webflow
 

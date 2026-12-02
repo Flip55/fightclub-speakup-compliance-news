@@ -1,6 +1,6 @@
 run = "python -m uvicorn app.web:app --host 0.0.0.0 --port 5000"
 entrypoint = "app/web.py"
-modules = ["python-3.11", "web"]
+modules = ["python-3.11", "web", "postgresql-16"]
 
 [deployment]
 run = ["python", "-m", "uvicorn", "app.web:app", "--host", "0.0.0.0", "--port", "5000"]
@@ -12,7 +12,7 @@ externalPort = 5000
 
 [nix]
 channel = "stable-25_05"
-packages = ["libyaml"]
+packages = ["libyaml", "postgresql"]
 
 [workflows]
 runButton = "Project"

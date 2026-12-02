@@ -1,4 +1,5 @@
-"""SQLite storage. Four tables: runs, articles, digests, items.
+"""Database storage. Replit PostgreSQL is used when DATABASE_URL is present;
+SQLite remains available for local development and isolated tests.
 
 - articles: everything fetched, with a content hash so we never re-draft the
   same story in a later week.
@@ -15,7 +16,7 @@ from pathlib import Path
 
 from .config import settings
 
-SCHEMA = """
+SQLITE_SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   started_at TEXT NOT NULL,
@@ -81,21 +82,52 @@ CREATE TABLE IF NOT EXISTS items (
 """
 
 
+class PostgresConnection:
+    """Small DB-API adapter so the existing queries work with psycopg."""
+
+    def __init__(self, connection):
+        self._connection = connection
+
+    def execute(self, query: str, params=()):
+        return self._connection.execute(query.replace("?", "%s"), params)
+
+    def commit(self) -> None:
+        self._connection.commit()
+
+    def rollback(self) -> None:
+        self._connection.rollback()
+
+    def close(self) -> None:
+        self._connection.close()
+
+
 def now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
-def connect(path: Path | None = None) -> sqlite3.Connection:
+def connect(path: Path | None = None):
+    """Connect to Replit PostgreSQL, or SQLite for local/test use.
+
+    Passing a path explicitly always selects SQLite. PostgreSQL schema is
+    managed by migrations/ and is deliberately not changed at app startup.
+    """
+    if path is None and settings.database_url:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        raw = psycopg.connect(settings.database_url, row_factory=dict_row)
+        return PostgresConnection(raw)
+
     p = path or settings.db_path
     p.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(p, check_same_thread=False)
     conn.row_factory = sqlite3.Row
-    conn.executescript(SCHEMA)
+    conn.executescript(SQLITE_SCHEMA)
     return conn
 
 
 @contextmanager
-def tx(conn: sqlite3.Connection):
+def tx(conn):
     try:
         yield conn
         conn.commit()
@@ -107,9 +139,10 @@ def tx(conn: sqlite3.Connection):
 # ---- runs -------------------------------------------------------------------
 
 def start_run(conn) -> int:
-    cur = conn.execute("INSERT INTO runs (started_at) VALUES (?)", (now_iso(),))
+    cur = conn.execute("INSERT INTO runs (started_at) VALUES (?) RETURNING id", (now_iso(),))
+    run_id = cur.fetchone()["id"]
     conn.commit()
-    return cur.lastrowid
+    return run_id
 
 
 def log_run(conn, run_id: int, line: str) -> None:
@@ -144,14 +177,14 @@ def upsert_article(conn, run_id: int, a: dict) -> tuple[int, bool]:
     cur = conn.execute(
         """INSERT INTO articles (run_id, source_id, source_name, source_tier, url, title, summary,
            published_at, fetched_at, matched_keywords)
-           VALUES (?,?,?,?,?,?,?,?,?,?)""",
+           VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id""",
         (
             run_id, a["source_id"], a["source_name"], a.get("source_tier", "trade"), a["url"],
             a["title"], a.get("summary", ""), a.get("published_at"), now_iso(),
             json.dumps(a.get("matched_keywords", [])),
         ),
     )
-    return cur.lastrowid, True
+    return cur.fetchone()["id"], True
 
 
 def set_article_text(conn, article_id: int, text: str, status: str) -> None:
@@ -178,11 +211,12 @@ def previously_used_urls(conn) -> set[str]:
 
 def create_digest(conn, run_id: int, week_label: str, title: str) -> int:
     cur = conn.execute(
-        "INSERT INTO digests (run_id, week_label, title, created_at) VALUES (?,?,?,?)",
+        "INSERT INTO digests (run_id, week_label, title, created_at) VALUES (?,?,?,?) RETURNING id",
         (run_id, week_label, title, now_iso()),
     )
+    digest_id = cur.fetchone()["id"]
     conn.commit()
-    return cur.lastrowid
+    return digest_id
 
 
 def get_digest(conn, digest_id: int):
@@ -218,7 +252,7 @@ def add_item(conn, digest_id: int, position: int, data: dict) -> int:
         """INSERT INTO items (digest_id, position, status, headline, summary, take, source_name, source_url,
            source_date, primary_source, category_slug, related_page_url, region, reason, confidence,
            flags, check_result, article_ids, updated_at)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id""",
         (
             digest_id, position, data.get("status", "candidate"), data["headline"], data.get("summary", ""),
             data.get("take", ""), data.get("source_name", ""), data.get("source_url", ""),
@@ -228,7 +262,7 @@ def add_item(conn, digest_id: int, position: int, data: dict) -> int:
             json.dumps(data.get("check_result", {})), json.dumps(data.get("article_ids", [])), now_iso(),
         ),
     )
-    item_id = cur.lastrowid
+    item_id = cur.fetchone()["id"]
     for aid in data.get("article_ids", []):
         conn.execute("UPDATE articles SET used_in_item = ? WHERE id = ?", (item_id, aid))
     conn.commit()
