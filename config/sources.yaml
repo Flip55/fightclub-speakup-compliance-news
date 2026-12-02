@@ -19,24 +19,24 @@ sources:
     url: https://www.sec.gov/news/pressreleases.rss
     tier: primary
     region: US
-    verified: false
+    verified: true
 
   - id: doj-press
     name: US Department of Justice news
     type: rss
-    url: https://www.justice.gov/feeds/opa/justice-news.xml
+    url: 'https://www.justice.gov/news/rss?type=press_release&m=1'
     tier: primary
     region: US
-    verified: false
+    verified: true
 
   - id: eu-commission-whistleblowers
-    name: European Commission - whistleblower protection
+    name: European Commission news
     type: html
-    url: https://commission.europa.eu/aid-development-cooperation-fundamental-rights/your-fundamental-rights-eu/protection-whistleblowers_en
-    link_pattern: "commission.europa.eu"
+    url: https://commission.europa.eu/news-and-media/news_en
+    link_pattern: "/news-and-media/news/"
     tier: primary
     region: EU
-    verified: false
+    verified: true
 
   - id: uk-sfo
     name: UK Serious Fraud Office news
@@ -45,7 +45,7 @@ sources:
     link_pattern: "/government/news/"
     tier: primary
     region: UK
-    verified: false
+    verified: true
 
   - id: uk-fca
     name: UK FCA news
@@ -53,7 +53,7 @@ sources:
     url: https://www.fca.org.uk/news/rss.xml
     tier: primary
     region: UK
-    verified: false
+    verified: true
 
   - id: nl-huis-klokkenluiders
     name: Huis voor Klokkenluiders (NL)
@@ -63,7 +63,7 @@ sources:
     tier: primary
     region: NL
     language: nl
-    verified: false
+    verified: true
 
   # --- Trade press ------------------------------------------------------------
   - id: compliance-week
@@ -72,7 +72,7 @@ sources:
     url: https://www.complianceweek.com/feed
     tier: trade
     region: global
-    verified: false
+    verified: true
     note: paywalled beyond the intro
 
   - id: whistleblower-network-news
@@ -81,7 +81,7 @@ sources:
     url: https://whistleblowersblog.org/feed/
     tier: trade
     region: US
-    verified: false
+    verified: true
 
   - id: eu-whistleblowing-monitor
     name: EU Whistleblowing Monitor (WIN)
@@ -90,16 +90,16 @@ sources:
     link_pattern: "whistleblowingmonitor.eu"
     tier: trade
     region: EU
-    verified: false
+    verified: true
 
   - id: lto-presseschau
     name: LTO (DE legal news)
     type: rss
-    url: https://www.lto.de/rss/
+    url: https://www.lto.de/rss/feed.xml
     tier: trade
     region: DE
     language: de
-    verified: false
+    verified: true
 
   # --- General discovery (Google News RSS by keyword) -------------------------
   - id: gnews-whistleblowing-en
