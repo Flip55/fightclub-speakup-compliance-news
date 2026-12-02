@@ -74,7 +74,7 @@ def require_login(handler):
 async def login(request: Request):
     if request.method == "POST":
         form = await request.form()
-        if secrets.compare_digest(str(form.get("password", "")), settings.app_password):
+        if settings.app_password and secrets.compare_digest(str(form.get("password", "")), settings.app_password):
             request.session["auth"] = True
             return RedirectResponse("/", status_code=303)
         flash(request, "Wrong password", "err")
@@ -312,5 +312,8 @@ routes = [
     Route("/runs/{id:int}", run_view),
     Route("/health", health),
 ]
+
+if not settings.app_secret:
+    raise RuntimeError("Set APP_SECRET or SESSION_SECRET before starting the review app")
 
 app = Starlette(routes=routes, middleware=[Middleware(SessionMiddleware, secret_key=settings.app_secret, https_only=False)])

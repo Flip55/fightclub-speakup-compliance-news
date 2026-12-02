@@ -34,13 +34,14 @@ uvicorn app.web:app --reload    # http://127.0.0.1:8000, password = APP_PASSWORD
 
 1. Import this repo (Create Repl → Import from GitHub).
 2. Add the variables from `.env.example` as **Secrets**. Minimum to run a dry run:
-   `ANTHROPIC_API_KEY`, `APP_PASSWORD`, `APP_SECRET`.
-3. Press Run → the review app starts on port 8080. Log in, click **Run now**.
-4. Deploy the web app (Deployments → Autoscale / Reserved VM).
-5. Add a **Scheduled deployment** with command `python scripts/run_weekly.py`,
-   e.g. Mondays 06:00 Europe/Brussels. Both deployments must share the same
-   `DATABASE_PATH`; on Replit keep the default `data/digest.db` in the repl's
-   persistent storage, or point both at a Replit PostgreSQL/SQLite path.
+   `ANTHROPIC_API_KEY`, `APP_PASSWORD`, and either `APP_SECRET` or the existing
+   `SESSION_SECRET`. The review app can open without the AI key, but generation requires it.
+3. Press Run → the review app starts on port 5000. Log in, click **Run now**.
+4. The current SQLite database (`data/digest.db`) is for workspace use.
+   Published app filesystems are not durable, and separate web and scheduled
+   deployments cannot share this local file. Before publishing or scheduling,
+   arrange supported durable storage and adapt the database layer as needed.
+   Setting `DATABASE_PATH` to a PostgreSQL URL does not add PostgreSQL support.
 
 ## Connect Webflow
 

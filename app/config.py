@@ -39,8 +39,8 @@ class Settings:
     webflow_collection_categories: str = os.getenv("WEBFLOW_COLLECTION_CATEGORIES", "")
     webflow_author_item_id: str = os.getenv("WEBFLOW_AUTHOR_ITEM_ID", "")
 
-    app_password: str = os.getenv("APP_PASSWORD", "change-me")
-    app_secret: str = os.getenv("APP_SECRET", "change-me-too")
+    app_password: str = os.getenv("APP_PASSWORD", "")
+    app_secret: str = os.getenv("APP_SECRET") or os.getenv("SESSION_SECRET", "")
     database_path: str = os.getenv("DATABASE_PATH", "data/digest.db")
 
     lookback_days: int = int(os.getenv("LOOKBACK_DAYS", "7"))
