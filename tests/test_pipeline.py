@@ -151,6 +151,17 @@ class WebflowMappingTest(unittest.TestCase):
             self.assertNotIn("category", body["fieldData"])
         self.assertEqual(calls[1][2]["fieldData"]["items"], ["wf-1"])
         self.assertEqual(calls[1][2]["fieldData"]["slug"], "2026-week-46")
+        self.assertEqual(calls[1][2]["fieldData"]["week-date"], "2026-11-09")
+
+    def test_take_heading_stripped_and_slug_word_boundary(self):
+        from app.webflow import clean_take, slugify, week_monday
+        self.assertEqual(clean_take("What it means for your speak-up programme\nCheck X.\nDo Y."), "Check X.\nDo Y.")
+        self.assertEqual(clean_take("Check X."), "Check X.")
+        self.assertEqual(week_monday("2026-week-49"), "2026-11-30")
+        long = slugify("2026-week-49-" + "word " * 30)
+        self.assertLessEqual(len(long), 80)
+        self.assertFalse(long.endswith("-"))
+        self.assertTrue(long.endswith("word"))
 
 
 if __name__ == "__main__":

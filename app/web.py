@@ -152,7 +152,13 @@ async def digest_push(request: Request):
             form = await request.form()
             intro = str(form.get("intro", ctx["digest"].get("intro", "")))
             db.update_digest(c, digest_id, intro=intro)
-            res = WebflowClient().push_digest(ctx["digest"], kept, intro)
+            digest = dict(ctx["digest"])
+            clash = c.execute(
+                "SELECT id FROM digests WHERE week_label = ? AND id != ? AND webflow_item_id IS NOT NULL",
+                (digest["week_label"], digest_id),
+            ).fetchone()
+            digest["slug"] = f"{digest['week_label']}-{digest_id}" if clash else digest["week_label"]
+            res = WebflowClient().push_digest(digest, kept, intro)
             for our_id, wf_id in res["item_ids"].items():
                 db.update_item(c, our_id, webflow_item_id=wf_id)
             db.update_digest(c, digest_id, status="pushed", webflow_item_id=res["digest_id"], pushed_at=db.now_iso())

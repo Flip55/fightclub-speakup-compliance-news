@@ -20,9 +20,32 @@ from .config import CONFIG_DIR, load_categories, settings
 BASE = "https://api.webflow.com/v2"
 
 
-def slugify(s: str) -> str:
+def slugify(s: str, max_len: int = 80) -> str:
     s = re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
-    return s[:80] or "item"
+    if len(s) > max_len:
+        s = s[:max_len].rsplit("-", 1)[0]  # cut on a word boundary
+    return s or "item"
+
+
+TAKE_HEADING = re.compile(r"^\s*what it means for (your|a) speak-?up programme?\s*[:.]?\s*$", re.I)
+
+
+def clean_take(take: str) -> str:
+    """Drop a leading 'What it means for your speak-up programme' line; the
+    page template renders that heading itself."""
+    lines = [l for l in (take or "").split("\n")]
+    while lines and (not lines[0].strip() or TAKE_HEADING.match(lines[0])):
+        lines.pop(0)
+    return "\n".join(lines).strip()
+
+
+def week_monday(week_label: str) -> str | None:
+    """'2026-week-49' -> '2026-11-30' (the Monday of that ISO week)."""
+    m = re.match(r"(\d{4})-week-(\d{1,2})$", week_label or "")
+    if not m:
+        return None
+    from datetime import date
+    return date.fromisocalendar(int(m.group(1)), int(m.group(2)), 1).isoformat()
 
 
 def load_field_map(path: Path | None = None) -> dict:
@@ -83,12 +106,13 @@ class WebflowClient:
         return ""
 
     def item_field_data(self, item: dict, digest_label: str) -> dict:
-        take_html = "".join(f"<p>{p.strip()}</p>" for p in item.get("take", "").split("\n") if p.strip())
+        take = clean_take(item.get("take", ""))
+        take_html = "".join(f"<p>{p.strip()}</p>" for p in take.split("\n") if p.strip())
         data = {
             "name": item["headline"],
             "slug": slugify(f"{digest_label}-{item['headline']}"),
             "summary": item.get("summary", ""),
-            "take": take_html or item.get("take", ""),
+            "take": take_html or take,
             "source_name": item.get("source_name", ""),
             "source_url": item.get("source_url", ""),
             "source_date": item.get("source_date"),
@@ -102,9 +126,9 @@ class WebflowClient:
     def digest_field_data(self, digest: dict, item_webflow_ids: list[str], intro: str = "") -> dict:
         data = {
             "name": digest.get("title") or digest["week_label"],
-            "slug": digest["week_label"],
+            "slug": digest.get("slug") or digest["week_label"],
             "intro": intro,
-            "week_date": digest.get("week_date"),
+            "week_date": digest.get("week_date") or week_monday(digest["week_label"]),
             "items": item_webflow_ids,
             "author": settings.webflow_author_item_id,
         }
