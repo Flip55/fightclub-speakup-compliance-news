@@ -37,3 +37,12 @@ waitForPort = 5000
 
 [workflows.workflow.metadata]
 outputType = "webview"
+
+[userenv]
+
+[userenv.shared]
+WEBFLOW_AUTHOR_ITEM_ID = "683ee7451187479c135db941"
+WEBFLOW_COLLECTION_CATEGORIES = "6a8321cc3e1fd5fade2d3d46"
+WEBFLOW_COLLECTION_DIGESTS = "6b128da7a8823b42d9dc77e3"
+WEBFLOW_COLLECTION_ITEMS = "6b128d54d41bf8970410aea1"
+WEBFLOW_SITE_ID = "6523bea5796a74ab51c4be74"

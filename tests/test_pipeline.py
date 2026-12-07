@@ -144,7 +144,11 @@ class WebflowMappingTest(unittest.TestCase):
         self.assertTrue(body["isDraft"])
         self.assertEqual(body["fieldData"]["slug"], "2026-week-46-uk-tribunal-claims-up")
         self.assertEqual(body["fieldData"]["take"], "<p>line one</p><p>line two</p>")
-        self.assertNotIn("category", body["fieldData"])  # no webflow_id configured yet -> not sent
+        expected_category = WebflowClient.category_webflow_id("whistleblowing")
+        if expected_category:  # sent only when config/categories.yaml has a webflow_id
+            self.assertEqual(body["fieldData"]["category"], expected_category)
+        else:
+            self.assertNotIn("category", body["fieldData"])
         self.assertEqual(calls[1][2]["fieldData"]["items"], ["wf-1"])
         self.assertEqual(calls[1][2]["fieldData"]["slug"], "2026-week-46")
 
