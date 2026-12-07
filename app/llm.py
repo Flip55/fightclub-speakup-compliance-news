@@ -7,23 +7,29 @@ import json
 import re
 from typing import Callable
 
-from anthropic import Anthropic
-
 from .config import load_prompt, settings
+
+try:  # optional at import time so tests and tooling run without the SDK
+    from anthropic import Anthropic
+except ImportError:  # pragma: no cover
+    Anthropic = None
 
 CompleteFn = Callable[[str, int], str]
 
 
-def _client() -> Anthropic:
-    """Use Replit-managed credentials only."""
+def _client():
+    """Replit-managed credentials when present, otherwise a plain ANTHROPIC_API_KEY."""
+    if Anthropic is None:
+        raise RuntimeError("The anthropic package is not installed (pip install anthropic)")
     managed_key = settings.anthropic_managed_api_key
     managed_base_url = settings.anthropic_managed_base_url
-    if managed_key or managed_base_url:
-        if not managed_key or not managed_base_url:
-            raise RuntimeError("Managed AI access is incomplete. Check the organization’s AI integration settings.")
+    if managed_key and managed_base_url:
         return Anthropic(api_key=managed_key, base_url=managed_base_url, timeout=120)
+    if settings.anthropic_api_key:
+        return Anthropic(api_key=settings.anthropic_api_key, timeout=120)
     raise RuntimeError(
-        "Managed AI access is unavailable. Ask an organization admin to enable AI integrations."
+        "No Claude credentials: set ANTHROPIC_API_KEY, or enable Replit's Anthropic AI integration "
+        "(AI_INTEGRATIONS_ANTHROPIC_API_KEY + AI_INTEGRATIONS_ANTHROPIC_BASE_URL)."
     )
 
 

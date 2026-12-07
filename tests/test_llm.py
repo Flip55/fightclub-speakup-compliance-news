@@ -9,6 +9,7 @@ from app.config import settings
 class LLMClientTest(unittest.TestCase):
     def setUp(self):
         self.originals = {
+            "anthropic_api_key": settings.anthropic_api_key,
             "anthropic_managed_api_key": settings.anthropic_managed_api_key,
             "anthropic_managed_base_url": settings.anthropic_managed_base_url,
             "anthropic_model": settings.anthropic_model,
@@ -43,23 +44,28 @@ class LLMClientTest(unittest.TestCase):
             extra_body={"temperature": 0.2},
         )
 
-    def test_personal_key_is_not_used_without_managed_credentials(self):
+    def test_personal_key_used_without_managed_credentials(self):
         settings.anthropic_managed_api_key = ""
         settings.anthropic_managed_base_url = ""
-        with patch.dict("os.environ", {"ANTHROPIC_API_KEY": "direct-key"}), \
-             self.assertRaisesRegex(RuntimeError, "Managed AI access is unavailable"):
-            llm._client()
+        settings.anthropic_api_key = "direct-key"
+        with patch("app.llm.Anthropic", return_value="client") as factory:
+            self.assertEqual(llm._client(), "client")
+        factory.assert_called_once_with(api_key="direct-key", timeout=120)
 
-    def test_partial_managed_credentials_fail_explicitly(self):
+    def test_partial_managed_credentials_fall_back_to_personal_key(self):
         settings.anthropic_managed_api_key = "managed-key"
         settings.anthropic_managed_base_url = ""
-        with self.assertRaisesRegex(RuntimeError, "Managed AI access is incomplete"):
+        settings.anthropic_api_key = "direct-key"
+        with patch("app.llm.Anthropic", return_value="client") as factory:
             llm._client()
+        factory.assert_called_once_with(api_key="direct-key", timeout=120)
 
     def test_missing_credentials_fail_explicitly(self):
         settings.anthropic_managed_api_key = ""
         settings.anthropic_managed_base_url = ""
-        with self.assertRaisesRegex(RuntimeError, "Managed AI access is unavailable"):
+        settings.anthropic_api_key = ""
+        with patch("app.llm.Anthropic", return_value="client"), \
+             self.assertRaisesRegex(RuntimeError, "No Claude credentials"):
             llm._client()
 
 
