@@ -17,7 +17,7 @@
       <form method="post" action="/digests/{{ digest.id }}/push" class="inline">
         <input type="hidden" name="intro" value="{{ digest.intro }}">
         <button {% if kept_count == 0 or push_blockers or not webflow_ok %}disabled{% endif %}>
-          {{ 'Update drafts in Webflow' if digest.status == 'pushed' else 'Push to Webflow (draft)' }}</button>
+          {{ 'Update in Webflow' if digest.status == 'pushed' else 'Push to Webflow (unpublished)' }}</button>
       </form>
       <form method="post" action="/digests/{{ digest.id }}/publish" class="inline" onsubmit="return confirm('Publish this digest live on speakup.com?')">
         <button class="primary" {% if digest.status != 'pushed' %}disabled{% endif %}>Publish</button>

@@ -141,7 +141,7 @@ class WebflowMappingTest(unittest.TestCase):
         self.assertEqual(res["digest_id"], "wf-2")
         m, url, body = calls[0]
         self.assertEqual((m, url), ("POST", "https://api.webflow.com/v2/collections/col-items/items"))
-        self.assertTrue(body["isDraft"])
+        self.assertFalse(body["isDraft"])  # staged, not draft: drafts are hidden from Designer lists
         self.assertEqual(body["fieldData"]["slug"], "2026-week-46-uk-tribunal-claims-up")
         self.assertEqual(body["fieldData"]["take"], "<p>line one</p><p>line two</p>")
         expected_category = WebflowClient.category_webflow_id("whistleblowing")

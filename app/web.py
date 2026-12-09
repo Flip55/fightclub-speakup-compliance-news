@@ -162,7 +162,7 @@ async def digest_push(request: Request):
             for our_id, wf_id in res["item_ids"].items():
                 db.update_item(c, our_id, webflow_item_id=wf_id)
             db.update_digest(c, digest_id, status="pushed", webflow_item_id=res["digest_id"], pushed_at=db.now_iso())
-            flash(request, f"Pushed {len(kept)} items and the digest to Webflow as drafts. Check the preview, then publish.")
+            flash(request, f"Pushed {len(kept)} items and the digest to Webflow (unpublished). Check the preview in the Designer, then publish.")
         except Exception as e:  # noqa: BLE001
             flash(request, f"Push failed: {e}", "err")
     return RedirectResponse(f"/digests/{digest_id}", status_code=303)

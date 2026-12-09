@@ -1,6 +1,7 @@
 """Webflow Data API v2 client, limited to what the digest needs:
 
-- create News items and a Digest as *draft* CMS items
+- create News items and a Digest as *staged* CMS items (not live until published;
+  "draft" items are skipped by multi-reference lists in the Designer, so we don't use that flag)
 - update them
 - publish items (separate, explicit step)
 
@@ -76,11 +77,11 @@ class WebflowClient:
     def list_items(self, collection_id: str, limit: int = 100) -> list[dict]:
         return self._call("GET", f"/collections/{collection_id}/items?limit={limit}").get("items", [])
 
-    def create_item(self, collection_id: str, field_data: dict, is_draft: bool = True) -> dict:
+    def create_item(self, collection_id: str, field_data: dict, is_draft: bool = False) -> dict:
         body = {"isArchived": False, "isDraft": is_draft, "fieldData": field_data}
         return self._call("POST", f"/collections/{collection_id}/items", body)
 
-    def update_item(self, collection_id: str, item_id: str, field_data: dict, is_draft: bool = True) -> dict:
+    def update_item(self, collection_id: str, item_id: str, field_data: dict, is_draft: bool = False) -> dict:
         body = {"isArchived": False, "isDraft": is_draft, "fieldData": field_data}
         return self._call("PATCH", f"/collections/{collection_id}/items/{item_id}", body)
 
@@ -136,7 +137,7 @@ class WebflowClient:
 
     # --- high level -------------------------------------------------------------
     def push_digest(self, digest: dict, items: list[dict], intro: str = "") -> dict:
-        """Create or update all kept items and the digest as drafts.
+        """Create or update all kept items and the digest as staged (unpublished) items.
         Returns {'digest_id': ..., 'item_ids': {our_id: webflow_id}}."""
         col_items = settings.webflow_collection_items
         col_digests = settings.webflow_collection_digests
