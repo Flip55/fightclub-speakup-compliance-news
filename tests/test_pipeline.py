@@ -132,6 +132,10 @@ class WebflowMappingTest(unittest.TestCase):
         from app.config import settings
         settings.webflow_collection_items = "col-items"
         settings.webflow_collection_digests = "col-digests"
+        # Test the default regardless of the workspace's WEBFLOW_PUSH_AS_DRAFT value.
+        original_draft = settings.webflow_push_as_draft
+        settings.webflow_push_as_draft = True
+        self.addCleanup(setattr, settings, "webflow_push_as_draft", original_draft)
         wf = WebflowClient(token="t", request=fake_request)
         item = {"id": 1, "headline": "UK tribunal claims up", "summary": "s", "take": "line one\nline two",
                 "source_name": "Compliance Week", "source_url": "https://e.com", "source_date": "2026-11-06",

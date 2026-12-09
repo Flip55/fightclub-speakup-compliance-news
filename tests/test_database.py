@@ -31,6 +31,31 @@ class PostgresConnectionTest(unittest.TestCase):
         raw.rollback.assert_called_once_with()
         raw.close.assert_called_once_with()
 
+    def _raw(self, status_name="IDLE", closed=False, broken=False):
+        import psycopg
+
+        raw = Mock(closed=closed, broken=broken)
+        raw.info.transaction_status = getattr(psycopg.pq.TransactionStatus, status_name)
+        return raw
+
+    def test_ensure_ready_ends_leftover_read_transaction(self):
+        raw = self._raw("INTRANS")
+        self.assertTrue(PostgresConnection(raw).ensure_ready())
+        raw.execute.assert_called_once_with("SELECT 1")
+        self.assertEqual(raw.rollback.call_count, 2)
+
+    def test_ensure_ready_rejects_closed_or_broken_connection(self):
+        self.assertFalse(PostgresConnection(self._raw(closed=True)).ensure_ready())
+        self.assertFalse(PostgresConnection(self._raw(broken=True)).ensure_ready())
+
+    def test_ensure_ready_rejects_connection_the_server_dropped(self):
+        import psycopg
+
+        raw = self._raw()
+        raw.execute.side_effect = psycopg.OperationalError("server closed the connection unexpectedly")
+        self.assertFalse(PostgresConnection(raw).ensure_ready())
+        raw.close.assert_called_once_with()
+
 
 if __name__ == "__main__":
     unittest.main()

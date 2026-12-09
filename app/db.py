@@ -100,6 +100,31 @@ class PostgresConnection:
     def close(self) -> None:
         self._connection.close()
 
+    def ensure_ready(self) -> bool:
+        """Prepare a long-lived connection for the next request.
+
+        Ends any read transaction left open by an earlier request (the server
+        may terminate connections that sit "idle in transaction"), then checks
+        the connection still works. Returns False when it must be replaced.
+        """
+        import psycopg
+
+        c = self._connection
+        if c.closed or c.broken:
+            return False
+        try:
+            if c.info.transaction_status != psycopg.pq.TransactionStatus.IDLE:
+                c.rollback()
+            c.execute("SELECT 1")
+            c.rollback()
+            return True
+        except psycopg.Error:
+            try:
+                c.close()
+            except psycopg.Error:
+                pass
+            return False
+
 
 def now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()

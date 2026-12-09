@@ -42,7 +42,8 @@ _run_state = {"running": False, "last_error": None}
 
 def conn():
     global _conn
-    if _conn is None:
+    ready = getattr(_conn, "ensure_ready", None)  # PostgreSQL only; SQLite has no server timeouts
+    if _conn is None or (ready and not ready()):
         _conn = db.connect()
     return _conn
 
