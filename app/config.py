@@ -40,6 +40,10 @@ class Settings:
     webflow_collection_items: str = os.getenv("WEBFLOW_COLLECTION_ITEMS", "")
     webflow_collection_categories: str = os.getenv("WEBFLOW_COLLECTION_CATEGORIES", "")
     webflow_author_item_id: str = os.getenv("WEBFLOW_AUTHOR_ITEM_ID", "")
+    # Push as draft (safe: a full site publish by someone else never takes an
+    # unreviewed digest live). Set to "false" only while building templates on
+    # staging, because the Designer hides draft items in multi-reference lists.
+    webflow_push_as_draft: bool = os.getenv("WEBFLOW_PUSH_AS_DRAFT", "true").lower() not in ("0", "false", "no")
 
     app_password: str = os.getenv("APP_PASSWORD", "")
     app_secret: str = os.getenv("APP_SECRET") or os.getenv("SESSION_SECRET", "")

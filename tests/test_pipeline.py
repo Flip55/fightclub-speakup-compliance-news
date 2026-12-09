@@ -141,7 +141,7 @@ class WebflowMappingTest(unittest.TestCase):
         self.assertEqual(res["digest_id"], "wf-2")
         m, url, body = calls[0]
         self.assertEqual((m, url), ("POST", "https://api.webflow.com/v2/collections/col-items/items"))
-        self.assertFalse(body["isDraft"])  # staged, not draft: drafts are hidden from Designer lists
+        self.assertTrue(body["isDraft"])  # default: draft, so a full site publish never takes it live
         self.assertEqual(body["fieldData"]["slug"], "2026-week-46-uk-tribunal-claims-up")
         self.assertEqual(body["fieldData"]["take"], "<p>line one</p><p>line two</p>")
         expected_category = WebflowClient.category_webflow_id("whistleblowing")
@@ -152,6 +152,14 @@ class WebflowMappingTest(unittest.TestCase):
         self.assertEqual(calls[1][2]["fieldData"]["items"], ["wf-1"])
         self.assertEqual(calls[1][2]["fieldData"]["slug"], "2026-week-46")
         self.assertEqual(calls[1][2]["fieldData"]["week-date"], "2026-11-09")
+        # publish: un-draft each item and the digest, then publish items, then digest
+        calls.clear()
+        wf.publish_digest("wf-2", ["wf-1"])
+        self.assertEqual([(m, u.split("/collections/")[1]) for m, u, _ in calls], [
+            ("PATCH", "col-items/items/wf-1"), ("PATCH", "col-digests/items/wf-2"),
+            ("POST", "col-items/items/publish"), ("POST", "col-digests/items/publish")])
+        self.assertFalse(calls[0][2]["isDraft"])
+        self.assertEqual(calls[3][2], {"itemIds": ["wf-2"]})
 
     def test_take_heading_stripped_and_slug_word_boundary(self):
         from app.webflow import clean_take, slugify, week_monday

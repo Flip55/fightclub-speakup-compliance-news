@@ -1,7 +1,9 @@
 """Webflow Data API v2 client, limited to what the digest needs:
 
-- create News items and a Digest as *staged* CMS items (not live until published;
-  "draft" items are skipped by multi-reference lists in the Designer, so we don't use that flag)
+- create News items and a Digest as *draft* CMS items (WEBFLOW_PUSH_AS_DRAFT=false
+  pushes them staged instead, for template work in the Designer, which hides drafts
+  in multi-reference lists; staged items go live on the next full site publish)
+- publish: first clear the draft flag, then publish the items
 - update them
 - publish items (separate, explicit step)
 
@@ -141,23 +143,32 @@ class WebflowClient:
         Returns {'digest_id': ..., 'item_ids': {our_id: webflow_id}}."""
         col_items = settings.webflow_collection_items
         col_digests = settings.webflow_collection_digests
+        draft = settings.webflow_push_as_draft
         item_ids: dict[int, str] = {}
         for it in items:
             fd = self.item_field_data(it, digest["week_label"])
             if it.get("webflow_item_id"):
-                res = self.update_item(col_items, it["webflow_item_id"], fd)
+                res = self.update_item(col_items, it["webflow_item_id"], fd, is_draft=draft)
             else:
-                res = self.create_item(col_items, fd)
+                res = self.create_item(col_items, fd, is_draft=draft)
             item_ids[it["id"]] = res.get("id", it.get("webflow_item_id", ""))
 
         dfd = self.digest_field_data(digest, list(item_ids.values()), intro)
         if digest.get("webflow_item_id"):
-            dres = self.update_item(col_digests, digest["webflow_item_id"], dfd)
+            dres = self.update_item(col_digests, digest["webflow_item_id"], dfd, is_draft=draft)
         else:
-            dres = self.create_item(col_digests, dfd)
+            dres = self.create_item(col_digests, dfd, is_draft=draft)
         return {"digest_id": dres.get("id", digest.get("webflow_item_id", "")), "item_ids": item_ids}
 
+    def set_draft(self, collection_id: str, item_id: str, is_draft: bool) -> dict:
+        """Flip only the draft flag; fieldData untouched."""
+        return self._call("PATCH", f"/collections/{collection_id}/items/{item_id}", {"isArchived": False, "isDraft": is_draft})
+
     def publish_digest(self, digest_webflow_id: str, item_webflow_ids: list[str]) -> None:
+        """Un-draft, then publish items and digest. Draft items cannot be published."""
+        for iid in item_webflow_ids:
+            self.set_draft(settings.webflow_collection_items, iid, False)
+        self.set_draft(settings.webflow_collection_digests, digest_webflow_id, False)
         if item_webflow_ids:
             self.publish_items(settings.webflow_collection_items, item_webflow_ids)
         self.publish_items(settings.webflow_collection_digests, [digest_webflow_id])
