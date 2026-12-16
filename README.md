@@ -80,7 +80,7 @@ category template with a "latest news" list filtered on category, author templat
 
 ## How a week goes
 
-- Monday 06:00: scheduled run fetches, selects, drafts, checks. Nothing is published.
+- Every second Monday 06:00: scheduled run fetches the last 14 days, selects, drafts, checks. Nothing is published.
 - Monday morning: editor opens the app, sees 6–8 candidates with flags
   (old event, paywalled text, buzzwords, unsupported claim…), keeps 3–5, edits.
 - "Push to Webflow (draft)" → preview in Webflow → "Publish".

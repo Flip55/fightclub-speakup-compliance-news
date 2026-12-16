@@ -50,7 +50,7 @@ class Settings:
     database_url: str = os.getenv("DATABASE_URL", "")
     database_path: str = os.getenv("DATABASE_PATH", "data/digest.db")
 
-    lookback_days: int = int(os.getenv("LOOKBACK_DAYS", "7"))
+    lookback_days: int = int(os.getenv("LOOKBACK_DAYS", "14"))
     candidate_count: int = int(os.getenv("CANDIDATE_COUNT", "8"))
     max_items_per_digest: int = 5  # Webflow nested collection list limit
 

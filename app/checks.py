@@ -7,6 +7,8 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 
+from .config import settings
+
 BUZZWORDS = ["leverage", "seamless", "game-changer", "game changer", "navigate the", "landscape", "robust", "unlock", "empower"]
 AMERICAN = {"program ": "programme ", "organization": "organisation", "behavior": "behaviour", "center": "centre"}
 
@@ -47,8 +49,8 @@ def rule_check(item: dict) -> dict:
     else:
         try:
             d = datetime.strptime(item["source_date"], "%Y-%m-%d").date()
-            if (date.today() - d).days > 14:
-                soft.append(("old", f"Source dated {item['source_date']} (older than 14 days)"))
+            if (date.today() - d).days > settings.lookback_days:
+                soft.append(("old", f"Source dated {item['source_date']} (older than {settings.lookback_days} days)"))
         except ValueError:
             soft.append(("bad_date", f"Date not YYYY-MM-DD: {item['source_date']}"))
     if "!" in text:

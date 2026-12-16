@@ -32,7 +32,7 @@ Return ONLY a JSON object:
       "primary_source_hint": "<name of the underlying primary document if any, else null>",
       "suggested_category": "<one of: {category_slugs}>",
       "region": "<EU|UK|US|DE|NL|global|other>",
-      "age_flag": <true if the underlying event is older than 14 days>
+      "age_flag": <true if the underlying event is older than {lookback_days} days>
     }
   ],
   "rejected_notable": [

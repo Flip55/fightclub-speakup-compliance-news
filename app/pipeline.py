@@ -119,7 +119,7 @@ def run_digest(conn, *, complete_fn=llm.complete, fetch_article=extract.fetch_ar
                 "flags": [],
             }
             if c.get("age_flag"):
-                item["flags"].append("Event older than 14 days")
+                item["flags"].append(f"Event older than {settings.lookback_days} days")
             if all(s != "ok" for s in statuses):
                 item["flags"].append("Article text thin or unavailable; summary based on feed text")
 

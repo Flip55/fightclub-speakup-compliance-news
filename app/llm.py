@@ -79,6 +79,7 @@ def select_candidates(articles: list[dict], category_slugs: list[str], candidate
         )
     prompt = fill(load_prompt("select"),
         candidate_count=candidate_count,
+        lookback_days=settings.lookback_days,
         category_slugs=", ".join(category_slugs),
         articles="\n".join(lines),
     )
