@@ -114,7 +114,7 @@ def run_digest(conn, *, complete_fn=llm.complete, fetch_article=extract.fetch_ar
                 "source_url": main["url"],
                 "source_date": main.get("published_at"),
                 "category_slug": c.get("suggested_category") if c.get("suggested_category") in slugs else "",
-                "region": c.get("region", ""),
+                "region": (c.get("region") or "Global").strip() or "Global",
                 "article_ids": ids,
                 "flags": [],
             }
