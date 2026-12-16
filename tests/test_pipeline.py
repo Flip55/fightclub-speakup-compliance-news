@@ -178,3 +178,15 @@ class WebflowMappingTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ScheduleGateTest(unittest.TestCase):
+    def test_fortnight_gate(self):
+        import importlib.util, sys as _sys
+        spec = importlib.util.spec_from_file_location("run_weekly", "scripts/run_weekly.py")
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        from datetime import date as _d
+        self.assertTrue(mod.is_run_day(_d(2027, 1, 5)))
+        self.assertFalse(mod.is_run_day(_d(2027, 1, 12)))
+        self.assertTrue(mod.is_run_day(_d(2027, 1, 19)))
+        self.assertTrue(mod.is_run_day(_d(2026, 12, 22)))  # multiples work backwards too

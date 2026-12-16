@@ -32,6 +32,8 @@ Rules you must not break:
 Return ONLY a JSON object with keys: summary, take, source_date, primary_source,
 confidence, flags.
 
+Today is {today}. Dates in 2026 are not in the future.
+
 Headline: {headline}
 Source: {source_name} ({source_url})
 Category: {category}

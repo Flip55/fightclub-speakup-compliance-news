@@ -128,8 +128,13 @@ def run_digest(conn, *, complete_fn=llm.complete, fetch_article=extract.fetch_ar
                                    item["category_slug"], article_text, complete_fn=complete_fn)
                 item["summary"] = d.get("summary", "")
                 item["take"] = d.get("take", "")
-                item["source_date"] = d.get("source_date") or item["source_date"]
+                sd = d.get("source_date")
+                if isinstance(sd, str) and sd.strip().lower() in ("", "null", "none", "n/a", "unknown"):
+                    sd = None
+                item["source_date"] = sd or item["source_date"]
                 ps = d.get("primary_source")
+                if isinstance(ps, str) and ps.strip().lower() in ("", "null", "none", "n/a"):
+                    ps = None
                 item["primary_source"] = ps if isinstance(ps, str) else (ps.get("name") if isinstance(ps, dict) else None)
                 if isinstance(ps, dict) and ps.get("url"):
                     item["primary_source"] = f"{ps.get('name','')} {ps['url']}".strip()

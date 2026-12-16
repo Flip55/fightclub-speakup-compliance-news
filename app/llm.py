@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import date
 from typing import Callable
 
 from .config import load_prompt, settings
@@ -80,6 +81,7 @@ def select_candidates(articles: list[dict], category_slugs: list[str], candidate
     prompt = fill(load_prompt("select"),
         candidate_count=candidate_count,
         lookback_days=settings.lookback_days,
+        today=date.today().isoformat(),
         category_slugs=", ".join(category_slugs),
         articles="\n".join(lines),
     )
@@ -91,6 +93,7 @@ def draft_item(headline: str, source_name: str, source_url: str, category: str, 
     prompt = fill(load_prompt("draft"),
         tone=_tone(),
         headline=headline,
+        today=date.today().isoformat(),
         source_name=source_name,
         source_url=source_url,
         category=category,

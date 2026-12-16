@@ -40,5 +40,7 @@ Return ONLY a JSON object:
   ]
 }
 
+Today is {today}.
+
 Articles:
 {articles}
