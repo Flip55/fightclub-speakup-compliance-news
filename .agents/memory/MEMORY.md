@@ -1,2 +1,3 @@
 - [Claude SDK and model quirks](claude-sdk-quirks.md) — managed setup callback, SDK dropped temperature kwarg, sonnet-4-5 retired
 - [PostgreSQL connection lifetime](postgres-connection-lifetime.md) — server drops idle-in-transaction connections; web app must reconnect
+- [Scheduling and fetching constraints](scheduling-and-fetching.md) — scheduled job needs a separate project; GN decode; publishers that block fetches

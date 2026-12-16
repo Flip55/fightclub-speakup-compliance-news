@@ -20,7 +20,8 @@ def week_label(d: date | None = None) -> str:
 
 
 def run_digest(conn, *, complete_fn=llm.complete, fetch_article=extract.fetch_article,
-               fetch_source=src.fetch_source, today: date | None = None) -> int:
+               fetch_source=src.fetch_source, resolve_url=src.resolve_google_news_url,
+               today: date | None = None) -> int:
     """Run the full pipeline. Returns the digest id. Never raises on a single
     source or article failing; raises (after logging) if the whole run fails."""
     run_id = db.start_run(conn)
@@ -37,6 +38,7 @@ def run_digest(conn, *, complete_fn=llm.complete, fetch_article=extract.fetch_ar
         # 1. fetch listings
         pool: list[dict] = []
         seen_urls: set[str] = set()
+        resolved: dict[str, str] = {}  # Google News link -> publisher URL, per run
         for s in sources:
             try:
                 entries = fetch_source(s)
@@ -57,6 +59,16 @@ def run_digest(conn, *, complete_fn=llm.complete, fetch_article=extract.fetch_ar
                 if s.tier != "primary" and not matched:
                     continue  # primary sources pass without keyword match; others must match
                 a["matched_keywords"] = matched
+                if src.is_google_news_url(a["url"]):
+                    # store the publisher URL so the same story from another source dedupes
+                    gn_url = a["url"]
+                    if gn_url not in resolved:
+                        try:
+                            resolved[gn_url] = resolve_url(gn_url)
+                        except Exception as e:  # noqa: BLE001
+                            resolved[gn_url] = gn_url
+                            log(f"could not resolve Google News link {gn_url[:90]}: {type(e).__name__}: {str(e)[:120]}")
+                    a["url"] = resolved[gn_url]
                 if a["url"] in used_before or a["url"] in seen_urls:
                     continue
                 seen_urls.add(a["url"])

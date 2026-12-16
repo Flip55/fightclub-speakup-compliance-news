@@ -6,11 +6,12 @@ published_at is an ISO date string or None.
 """
 from __future__ import annotations
 
+import json
 import re
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
-from urllib.parse import urljoin, urlparse, parse_qs, unquote
+from urllib.parse import urlencode, urljoin, urlparse, parse_qs, unquote
 
 from bs4 import BeautifulSoup
 
@@ -82,15 +83,72 @@ def parse_feed(xml_text: str) -> list[dict]:
     return [a for a in out if a["url"] and a["title"]]
 
 
+GOOGLE_NEWS_HOST = "news.google.com"
+GOOGLE_NEWS_DECODE_URL = "https://news.google.com/_/DotsSplashUi/data/batchexecute"
+_GN_ID = re.compile(r"/(?:rss/)?(?:articles|read)/([A-Za-z0-9_-]+)")
+_GN_ATTR = re.compile(r'data-n-a-(sg|ts)="([^"]+)"')
+
+
+def is_google_news_url(url: str) -> bool:
+    return urlparse(url).netloc.lower().endswith(GOOGLE_NEWS_HOST)
+
+
 def unwrap_google_news_url(url: str) -> str:
-    """Google News RSS links point at news.google.com; keep them (they redirect)
-    but strip tracking. Real article URL is resolved when the page is fetched."""
-    if "news.google.com" not in url:
+    """Cheap, offline unwrap: return the publisher URL when the Google News link
+    carries it in a `url=` query parameter, otherwise the link unchanged.
+    Use `resolve_google_news_url` for the network resolution."""
+    if not is_google_news_url(url):
         return url
     q = parse_qs(urlparse(url).query)
     if "url" in q:
         return unquote(q["url"][0])
     return url
+
+
+def resolve_google_news_url(url: str, request=http.request) -> str:
+    """Resolve a news.google.com article link to the publisher's URL.
+
+    1. Follow redirects; older links redirect straight to the publisher.
+    2. If we are still on Google News, decode the article id: the article page
+       carries a signature and timestamp (data-n-a-sg / data-n-a-ts) that the
+       batchexecute endpoint exchanges for the original URL.
+
+    Raises on failure so callers can decide (and log) what to do.
+    """
+    url = unwrap_google_news_url(url)
+    if not is_google_news_url(url):
+        return url
+    m = _GN_ID.search(urlparse(url).path)
+    if not m:
+        raise ValueError(f"not a Google News article link: {url}")
+    article_id = m.group(1)
+
+    page = request("GET", url, timeout=20, retries=1)
+    final = getattr(page, "url", None) or url
+    if not is_google_news_url(final):
+        return final
+    attrs = dict(_GN_ATTR.findall(page.text))
+    if "sg" not in attrs or "ts" not in attrs:
+        raise ValueError("Google News page has no decoding parameters")
+
+    inner = json.dumps([
+        "garturlreq",
+        [["X", "X", ["X", "X"], None, None, 1, 1, "US:en", None, 1, None, None, None, None, None, 0, 1],
+         "X", "X", 1, [1, 1, 1], 1, 1, None, 0, 0, None, 0],
+        article_id, int(attrs["ts"]), attrs["sg"],
+    ])
+    body = urlencode({"f.req": json.dumps([[["Fbv4je", inner, None, "generic"]]])}).encode()
+    resp = request("POST", GOOGLE_NEWS_DECODE_URL, data=body, timeout=20, retries=1,
+                   headers={"Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"})
+    try:
+        envelope = json.loads(resp.text.split("\n\n", 1)[1])
+        payload = next(row for row in envelope if row[:2] == ["wrb.fr", "Fbv4je"])
+        decoded = json.loads(payload[2])[1]
+    except (IndexError, StopIteration, TypeError, ValueError) as e:
+        raise ValueError(f"unexpected Google News decode response: {resp.text[:200]}") from e
+    if not isinstance(decoded, str) or not decoded.startswith("http"):
+        raise ValueError(f"Google News decode returned no URL: {decoded!r}")
+    return decoded
 
 
 def fetch_listing_html(source: Source, html: str) -> list[dict]:

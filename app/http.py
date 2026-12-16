@@ -22,6 +22,7 @@ class Response:
     status: int
     headers: dict
     body: bytes
+    url: str | None = None  # final URL after redirects
 
     @property
     def text(self) -> str:
@@ -72,7 +73,7 @@ def request(
                 body = resp.read()
                 if resp.headers.get("Content-Encoding") == "gzip":
                     body = gzip.decompress(body)
-                return Response(resp.status, {k.lower(): v for k, v in resp.headers.items()}, body)
+                return Response(resp.status, {k.lower(): v for k, v in resp.headers.items()}, body, resp.geturl())
         except urllib.error.HTTPError as e:
             body = e.read()
             if e.headers.get("Content-Encoding") == "gzip":
