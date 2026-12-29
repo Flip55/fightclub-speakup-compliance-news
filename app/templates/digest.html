@@ -43,7 +43,7 @@
     · confidence <span class="pill {{ 'ok' if it.confidence=='high' else ('warn' if it.confidence=='medium' else 'err') }}">{{ it.confidence }}</span>
   </div>
   <p style="margin:6px 0">{{ it.summary }}</p>
-  {% if it.take %}<div class="take"><b>What it means for your speak-up programme</b>{{ it.take }}</div>{% endif %}
+  {% if it.take %}<div class="take"><b>What it means for your speak-up program</b>{{ it.take }}</div>{% endif %}
   {% set issues = it.flags + it.rules.soft|map(attribute=1)|list + it.rules.hard|map(attribute=1)|list + (it.check_result.issues or []) %}
   {% if issues %}<ul class="issues">{% for f in issues %}<li>⚠ {{ f }}</li>{% endfor %}</ul>{% endif %}
   {% if it.reason %}<div class="muted small" style="margin-top:6px">Why selected: {{ it.reason }}</div>{% endif %}

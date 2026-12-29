@@ -1,4 +1,4 @@
-You write one item for SpeakUp's weekly compliance news digest.
+You write one item for SpeakUp's compliance news digest, published every two weeks.
 
 {tone}
 
@@ -7,8 +7,8 @@ You get the headline, the article text(s) and metadata. Write:
 1. `summary`: 2 to 3 sentences, strictly factual, in your own words. Include the
    who, what, when and the number or decision. No quotes longer than 12 words
    and at most one quote in total.
-2. `take`: 3 to 5 sentences under the heading "What it means for your speak-up
-   programme". Practical. What would a compliance officer check, change or
+2. `take`: 3 to 5 sentences, addressed to "you" and "your program" (do not
+   write a heading). Practical. What would a compliance officer check, change or
    prepare? Do not restate the summary.
 3. `source_date`: the publication date of the source article (YYYY-MM-DD) if it
    is in the text, else null.
@@ -28,6 +28,7 @@ Rules you must not break:
 - Do not state the outcome of an enforcement action or court case unless the
   text states it.
 - Never invent a date, an amount or a name.
+- American English. No em dashes or en dashes anywhere. Sentence case.
 
 Return ONLY a JSON object with keys: summary, take, source_date, primary_source,
 confidence, flags.

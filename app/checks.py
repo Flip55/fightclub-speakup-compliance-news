@@ -9,8 +9,12 @@ from datetime import date, datetime
 
 from .config import settings
 
-BUZZWORDS = ["leverage", "seamless", "game-changer", "game changer", "navigate the", "landscape", "robust", "unlock", "empower"]
-AMERICAN = {"program ": "programme ", "organization": "organisation", "behavior": "behaviour", "center": "centre"}
+BUZZWORDS = ["leverage", "seamless", "game-changer", "game changer", "navigate the", "landscape", "robust", "unlock",
+             "empower", "foster", "crucial", "pivotal", "holistic", "cutting-edge", "delve", "underscor", "testament",
+             "it's important to note", "in today's", "marks a turning point", "plays a vital role", "best practices"]
+# SpeakUp writes American English; flag British spellings.
+BRITISH = {"programme": "program", "organisation": "organization", "behaviour": "behavior", "centre": "center",
+           "analyse": "analyze", "licence": "license", "defence": "defense"}
 
 HARD = {"missing_source_url", "missing_summary", "missing_take", "missing_category"}
 
@@ -33,9 +37,15 @@ def rule_check(item: dict) -> dict:
     for b in BUZZWORDS:
         if b in low:
             soft.append(("buzzword", f"Buzzword: '{b}'"))
-    for us, uk in AMERICAN.items():
-        if us in low and uk not in low:
-            soft.append(("spelling", f"US spelling: '{us.strip()}' -> '{uk.strip()}'"))
+    for uk, us in BRITISH.items():
+        if uk in low:
+            soft.append(("spelling", f"British spelling: '{uk}' -> '{us}'"))
+    if "\u2014" in text or "\u2013" in text:
+        soft.append(("dash", "Em/en dash: use a colon, comma or parentheses"))
+    headline = item.get("headline") or item.get("title") or ""
+    words = headline.split()
+    if len(words) > 3 and sum(w[:1].isupper() for w in words[1:]) > len(words) * 0.6:
+        soft.append(("title_case", "Headline looks like Title Case; use sentence case"))
     quotes = re.findall(r"[\"“]([^\"”]{1,400})[\"”]", text)
     if len(quotes) > 1:
         soft.append(("quotes", f"{len(quotes)} quotes; keep at most one"))
@@ -56,7 +66,7 @@ def rule_check(item: dict) -> dict:
     if "!" in text:
         soft.append(("exclamation", "Exclamation mark"))
     if re.search(r"\bspeakup\b.*\b(platform|software|tool)\b", low):
-        soft.append(("pitch", "Mentions SpeakUp product; keep the take about the programme"))
+        soft.append(("pitch", "Mentions SpeakUp product; keep the take about the program"))
     return {"hard": hard, "soft": soft}
 
 
