@@ -5,7 +5,7 @@
 <form method="post">
   <label>Headline</label><input type="text" name="headline" value="{{ item.headline }}">
   <label>Summary (2–3 sentences, facts only)</label><textarea name="summary">{{ item.summary }}</textarea>
-  <label>What it means for your speak-up programme (3–5 sentences)</label><textarea name="take" style="min-height:150px">{{ item.take }}</textarea>
+  <label>What it means for your speak-up program (3 to 5 sentences)</label><textarea name="take" style="min-height:150px">{{ item.take }}</textarea>
   <div class="row" style="gap:16px">
     <div style="flex:1"><label>Source name</label><input type="text" name="source_name" value="{{ item.source_name }}"></div>
     <div style="flex:1"><label>Source date</label><input type="date" name="source_date" value="{{ item.source_date or '' }}"></div>

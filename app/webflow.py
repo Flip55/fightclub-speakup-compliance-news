@@ -30,7 +30,7 @@ def slugify(s: str, max_len: int = 80) -> str:
     return s or "item"
 
 
-TAKE_HEADING = re.compile(r"^\s*what it means for (your|a) speak-?up programme?\s*[:.]?\s*$", re.I)
+TAKE_HEADING = re.compile(r"^\s*what it means for (your|a) speak-?up program(me)?\s*[:.]?\s*$", re.I)
 
 
 def clean_take(take: str) -> str:
